@@ -2,8 +2,8 @@
 //
 // Builds the release of @zwave-js/config installed in node_modules into
 // <out>/v/<version>/ (FORMAT.md): the resolver, the device index as Z-Wave
-// JS builds it, which files each device file reads, a manifest and
-// SHA256SUMS. The device files themselves are not published here: they are
+// JS builds it, which files each device file reads, each device's name, a
+// manifest and SHA256SUMS. The device files themselves are not published here: they are
 // upstream's, read from its own package. A version once published is never
 // written again.
 
@@ -52,6 +52,9 @@ put('index.json', json(index))
 const read = new Set<string>()
 const noting = { ...nodeFs, readFile: async (p: string) => { read.add(p); return nodeFs.readFile(p) } }
 const files: Record<string, string[]> = {}
+// What each device is ("MultiSensor 6"), which the index leaves out: its label
+// is the model code ("ZW100").
+const names: Record<string, string> = {}
 const reader = new ConfigManager({ bindings: noting as never, logContainer: quiet as never })
 await reader.loadDeviceIndex()
 for (const entry of index) {
@@ -61,11 +64,14 @@ for (const entry of index) {
   const found = await reader.lookupDevice(Number(entry.manufacturerId), Number(entry.productType), Number(entry.productId),
     entry.firmwareVersion.min)
   if (!found) throw new Error(`${entry.filename}: not found by its own ids`)
-  files[found.filename.slice(devices.length + 1)] = [...read].filter((p) => p.startsWith(`${devices}/`))
+  const filename = found.filename.slice(devices.length + 1)
+  files[filename] = [...read].filter((p) => p.startsWith(`${devices}/`))
     .map((p) => p.slice(devices.length + 1)).filter((p) => p !== 'index.json').sort()
+  if (found.description?.trim()) names[filename] = found.description.trim()
 }
 for (const entry of index) if (!files[entry.filename]) throw new Error(`${entry.filename}: never read`)
 put('files.json', json(files))
+put('names.json', json(names))
 
 const licence = await fetch('https://raw.githubusercontent.com/zwave-js/zwave-js/master/LICENSE')
 if (!licence.ok) throw new Error(`the Z-Wave JS licence could not be read: ${licence.status}`)

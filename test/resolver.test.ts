@@ -49,6 +49,14 @@ for (const g of GOLDEN) {
   })
 }
 
+test('each device file\'s name, as Z-Wave JS reads it', async () => {
+  const names = JSON.parse(r.read('names.json')) as Record<string, string>
+  const multisensor = await node.lookupDevice(0x0086, 0x0102, 0x0064)
+  assert.equal(names[multisensor!.filename.split('/config/devices/').pop()!], multisensor!.description)
+  const named = new Set(r.index.map((e) => e.filename)).size
+  assert.ok(Object.keys(names).length > named * 0.9, `${Object.keys(names).length} of ${named} files named`)
+})
+
 test('a device the release has no file for', () => {
   assert.equal(resolver.call('decodeUplink', r.input(0xfffe, 1, 1, '1.0')).data, null)
 })

@@ -31,6 +31,7 @@ that made them.
 | `SHA256SUMS` | the SHA-256 of every other file, `sha256sum` format |
 | `index.json` | the device index exactly as Z-Wave JS builds it from the package: `[{manufacturerId, manufacturer, label, productType, productId, firmwareVersion: {min, max}, preferred?, filename}]`, ids as `0x` and four hex digits |
 | `files.json` | `{filename: [path, ...]}`: for every device file, the files Z-Wave JS reads to load it (itself and every template it imports), paths under `config/devices/` |
+| `names.json` | `{filename: name}`: what each device file says the device is (its `description`, e.g. `MultiSensor 6`), which the index leaves out; its `label` is the model code. From releases built after 2026-11-27; a device file with no description is left out |
 | `resolver.js` | Z-Wave JS's own configuration lookup, as one script (about 200 KB) |
 | `licenses/zwave-js.txt` | the licence of Z-Wave JS, which the resolver carries |
 
