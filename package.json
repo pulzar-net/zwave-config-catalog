@@ -16,7 +16,7 @@
     "esbuild": "0.28.2"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@zwave-js/config": "15.32.4",
     "quickjs-emscripten": "0.32.0",
     "typescript": "7.0.2"
